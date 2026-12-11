@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= product.name %> | ShopLite</title>
+  <%- include("partials/styles") %>
+</head>
+<body>
+  <%- include("partials/header", { member, currentPage: "product" }) %>
+  <main id="main-content" class="shell page-content">
+    <p class="breadcrumb"><a href="/">商品一覧</a> / <%= product.name %></p>
+    <div class="detail-layout">
+      <%- include("partials/product-art", { productId: product.id, productName: product.name, artClass: "detail-art" }) %>
+      <div class="detail-copy">
+        <h1 class="page-title"><%= product.name %></h1>
+        <p><%= product.description %></p>
+        <p class="price">通常価格 <strong><%= product.regular_price_yen %>円</strong></p>
+        <% if (product.sale_price_yen !== null) { %>
+          <p class="price price__sale">セール価格 <strong><%= product.sale_price_yen %>円</strong></p>
+        <% } %>
+        <section class="sku-list" aria-labelledby="sku-title">
+          <h2 id="sku-title">色・サイズを選ぶ</h2>
+          <% for (const sku of skus) { %>
+            <section class="sku-row" aria-labelledby="sku-<%= sku.id %>">
+              <div>
+                <h3 id="sku-<%= sku.id %>"><%= sku.color %> / <%= sku.size %></h3>
+                <p>販売可能数: <%= sku.available %></p>
+              </div>
+              <% if (member) { %>
+                <form class="quantity-form" method="post" action="/cart/items" aria-labelledby="sku-<%= sku.id %>">
+                  <input type="hidden" name="skuId" value="<%= sku.id %>">
+                  <label class="field">数量 <input type="number" name="quantity" min="1" value="1" required></label>
+                  <button class="button" type="submit">カートに入れる</button>
+                </form>
+              <% } %>
+            </section>
+          <% } %>
+          <% if (!member) { %>
+            <p>カートを使うにはログインしてください。</p>
+            <a class="button button--secondary" href="/#login">ログイン</a>
+          <% } %>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell"><p>ShopLite</p></div></footer>
+</body>
+</html>

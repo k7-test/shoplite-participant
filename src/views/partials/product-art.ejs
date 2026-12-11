@@ -1,0 +1,15 @@
+<%
+  const productPhotos = {
+    1: { file: "cotton-shirt.jpg", alt: "白と紺のシャツ" },
+    2: { file: "easy-pants.jpg", alt: "黒のイージーパンツ" },
+    3: { file: "socks.jpg", alt: "グレーのソックス一足" },
+  };
+  const photo = productPhotos[productId];
+%>
+<% if (photo) { %>
+  <div class="<%= artClass %> product-art--photo">
+    <img src="/images/products/<%= photo.file %>" alt="<%= photo.alt %>">
+  </div>
+<% } else { %>
+  <div class="<%= artClass %>" aria-hidden="true"><span><%= Array.from(productName)[0] ?? "" %></span></div>
+<% } %>

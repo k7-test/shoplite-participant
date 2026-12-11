@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注文手続き | ShopLite</title>
+  <%- include("partials/styles") %>
+</head>
+<body>
+  <%- include("partials/header", { member, currentPage: "checkout" }) %>
+  <main id="main-content" class="shell page-content">
+    <p class="breadcrumb"><a href="/">商品一覧</a> / <a href="/cart">カート</a> / 注文手続き</p>
+    <h1 class="page-title"><%= mode === "confirmed" ? "注文内容の確認" : "注文手続き" %></h1>
+    <% if (error) { %><p class="notice notice--error" role="alert"><%= error %></p><% } %>
+    <% if (!canCheckout) { %><p><a href="/cart">カートに戻って商品を確認する</a></p><% } %>
+    <% if (mode === "input") { %>
+      <div class="cart-layout">
+        <div>
+          <section class="conditions">
+            <h2>注文する商品</h2>
+            <% for (const item of items) { %>
+              <article class="sku-row"><div>
+                <h3><%= item.product_name %>（<%= item.color %> / <%= item.size %>）</h3>
+                <p><%= item.quantity %>点、通常価格 <%= item.regular_price_yen %>円
+                  <% if (item.sale_price_yen !== null) { %>、セール価格 <%= item.sale_price_yen %>円<% } %>
+                </p>
+              </div></article>
+            <% } %>
+          </section>
+          <% if (canCheckout) { %>
+            <section class="conditions">
+              <h2>配送先と利用条件</h2>
+              <form class="form-stack" method="post" action="/checkout">
+                <label class="field">配送先氏名
+                  <input name="recipientName" value="<%= values.recipientName %>" required
+                    <% if (field === "recipientName") { %>aria-invalid="true" aria-describedby="recipient-error"<% } %>>
+                  <% if (field === "recipientName") { %><span class="field-error" id="recipient-error"><%= error %></span><% } %>
+                </label>
+                <label class="field">配送地域
+                  <select name="region" <% if (field === "region") { %>aria-invalid="true" aria-describedby="region-error"<% } %>>
+                    <% if (!["honshu", "hokkaido", "okinawa"].includes(values.region)) { %><option value="" selected>選択してください</option><% } %>
+                    <option value="honshu" <%= values.region === "honshu" ? "selected" : "" %>>本州</option>
+                    <option value="hokkaido" <%= values.region === "hokkaido" ? "selected" : "" %>>北海道</option>
+                    <option value="okinawa" <%= values.region === "okinawa" ? "selected" : "" %>>沖縄</option>
+                  </select>
+                  <% if (field === "region") { %><span class="field-error" id="region-error"><%= error %></span><% } %>
+                </label>
+                <label class="field">住所
+                  <input name="address" value="<%= values.address %>" required
+                    <% if (field === "address") { %>aria-invalid="true" aria-describedby="address-error"<% } %>>
+                  <% if (field === "address") { %><span class="field-error" id="address-error"><%= error %></span><% } %>
+                </label>
+                <label class="field">クーポンコード（カンマ区切り）
+                  <input name="couponCodes" value="<%= values.couponCodes %>"
+                    <% if (field === "couponCodes") { %>aria-invalid="true" aria-describedby="coupon-error"<% } %>>
+                  <% if (field === "couponCodes") { %><span class="field-error" id="coupon-error"><%= error %></span><% } %>
+                </label>
+                <label class="field">利用ポイント
+                  <input name="pointsUsed" type="text" inputmode="numeric" value="<%= values.pointsUsed %>"
+                    <% if (field === "pointsUsed") { %>aria-invalid="true" aria-describedby="points-error"<% } %>>
+                  <% if (field === "pointsUsed") { %><span class="field-error" id="points-error"><%= error %></span><% } %>
+                </label>
+                <button class="button" type="submit">内容を確認</button>
+              </form>
+            </section>
+          <% } %>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="cart-layout">
+        <div>
+          <section class="conditions">
+            <h2>配送先</h2>
+            <p><%= preview.recipientName %><br><%= ({ honshu: "本州", hokkaido: "北海道", okinawa: "沖縄" })[preview.region] %> <%= preview.address %></p>
+          </section>
+          <section class="conditions">
+            <h2>商品</h2>
+            <% for (const item of preview.items) { %>
+              <article class="sku-row"><div>
+                <h3><%= item.productName %>（<%= item.color %> / <%= item.size %>）</h3>
+                <p><%= item.quantity %>点、通常価格 <%= item.regularPriceYen %>円
+                  <% if (item.salePriceYen !== null) { %>、セール価格 <%= item.salePriceYen %>円<% } %>
+                </p>
+              </div></article>
+            <% } %>
+            <p>適用価格：<%= preview.priceSource === "coupon" ? "通常価格からクーポン割引" : "通常・セール価格" %></p>
+          </section>
+        </div>
+        <aside class="summary">
+          <h2>請求額</h2>
+          <dl>
+            <div><dt>通常価格合計</dt><dd><%= preview.regularTotalYen %>円</dd></div>
+            <div><dt>商品額</dt><dd><%= preview.subtotalYen %>円</dd></div>
+            <div><dt>適用クーポン</dt><dd><%= [preview.discountCouponCode, preview.shippingCouponCode].filter(Boolean).join("、") || "なし" %></dd></div>
+            <div><dt>送料</dt><dd><%= preview.shippingYen %>円</dd></div>
+            <div><dt>利用ポイント</dt><dd><%= preview.pointsUsed %></dd></div>
+            <div><dt>付与ポイント</dt><dd><%= preview.pointsAwarded %></dd></div>
+            <div class="summary__total"><dt>請求額</dt><dd><%= preview.totalYen %>円</dd></div>
+          </dl>
+          <form method="post" action="/orders">
+            <input type="hidden" name="quoteId" value="<%= quoteId %>">
+            <button class="button" type="submit">注文を確定</button>
+          </form>
+          <p><a href="/checkout">入力に戻る</a></p>
+        </aside>
+      </div>
+    <% } %>
+  </main>
+  <footer class="site-footer"><div class="shell"><p>ShopLite</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品一覧 | ShopLite</title>
+  <%- include("partials/styles") %>
+</head>
+<body>
+  <%- include("partials/header", { member, currentPage: "products" }) %>
+  <main id="main-content">
+    <div class="shell">
+      <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+      <% if (error) { %>
+        <p class="notice notice--error" role="alert">
+          <%= error %>
+          <% if (form) { %><a href="#<%= form === 'login' ? 'login' : 'register' %>">入力欄へ</a><% } %>
+        </p>
+      <% } %>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero__copy">
+          <h1 id="page-title">商品一覧</h1>
+          <p>色やサイズを選んで、カートへ。</p>
+          <a class="button button--light" href="#items">商品を見る</a>
+        </div>
+        <div class="hero__art" aria-hidden="true"></div>
+      </section>
+      <section class="section" id="items" aria-labelledby="items-title">
+        <div class="section-heading">
+          <h2 id="items-title">商品を選ぶ</h2>
+          <p><%= products.length %> 商品</p>
+        </div>
+        <% if (products.length === 0) { %>
+          <div class="empty-state"><p>商品はありません。</p></div>
+        <% } else { %>
+          <ul class="catalog-grid">
+            <% for (const product of products) { %>
+              <li class="catalog-card">
+                <a class="catalog-card__link" href="/products/<%= product.id %>">
+                  <%- include("partials/product-art", { productId: product.id, productName: product.name, artClass: "catalog-card__art" }) %>
+                  <h3 class="catalog-card__name"><%= product.name %></h3>
+                </a>
+                <p class="price">通常価格 <strong><%= product.regular_price_yen %>円</strong></p>
+                <% if (product.sale_price_yen !== null) { %>
+                  <p class="price price__sale">セール価格 <strong><%= product.sale_price_yen %>円</strong></p>
+                <% } %>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    </div>
+    <% if (!member) { %>
+      <section class="account-section section" aria-labelledby="account-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="account-title">会員のお客様</h2>
+            <p>カートのご利用にはログインが必要です。</p>
+          </div>
+          <div class="account-grid">
+            <section class="account-panel" id="login" aria-labelledby="login-title">
+              <h3 id="login-title">ログイン</h3>
+              <p>登録したメールアドレスとパスワードを入力してください。</p>
+              <form class="form-stack" method="post" action="/login">
+                <div class="field">
+                  <label for="login-email">メールアドレス</label>
+                  <input id="login-email" name="email" type="email" autocomplete="email" value="<%= form === 'login' ? email : '' %>" required
+                    <% if (form === 'login' && field === 'email') { %>aria-invalid="true" aria-describedby="login-email-error"<% } %>>
+                  <% if (form === 'login' && field === 'email') { %><span class="field-error" id="login-email-error"><%= error %></span><% } %>
+                </div>
+                <div class="field">
+                  <label for="login-password">パスワード</label>
+                  <input id="login-password" name="password" type="password" autocomplete="current-password" required
+                    <% if (form === 'login' && field === 'password') { %>aria-invalid="true" aria-describedby="login-password-error"<% } %>>
+                  <% if (form === 'login' && field === 'password') { %><span class="field-error" id="login-password-error"><%= error %></span><% } %>
+                </div>
+                <button class="button" type="submit">ログイン</button>
+              </form>
+              <% if (demoPassword) { %>
+                <div class="demo-info">
+                  <strong>デモ用アカウント</strong>
+                  <p>メールアドレス: member-a@example.test、member-b@example.test、member-c@example.test、admin@example.test</p>
+                  <p>パスワード: <%= demoPassword %></p>
+                </div>
+              <% } %>
+            </section>
+            <section class="account-panel" id="register" aria-labelledby="register-title">
+              <h3 id="register-title">会員登録</h3>
+              <p>はじめてのお客様はこちらからご登録ください。</p>
+              <form class="form-stack" method="post" action="/members">
+                <div class="field">
+                  <label for="register-email">メールアドレス</label>
+                  <input id="register-email" name="email" type="email" autocomplete="email" value="<%= form === 'register' ? email : '' %>" required
+                    <% if (form === 'register' && field === 'email') { %>aria-invalid="true" aria-describedby="register-email-error"<% } %>>
+                  <% if (form === 'register' && field === 'email') { %><span class="field-error" id="register-email-error"><%= error %></span><% } %>
+                </div>
+                <div class="field">
+                  <label for="register-name">表示名</label>
+                  <input id="register-name" name="displayName" autocomplete="name" value="<%= displayName %>" required
+                    <% if (form === 'register' && field === 'displayName') { %>aria-invalid="true" aria-describedby="register-name-error"<% } %>>
+                  <% if (form === 'register' && field === 'displayName') { %><span class="field-error" id="register-name-error"><%= error %></span><% } %>
+                </div>
+                <div class="field">
+                  <label for="register-password">パスワード</label>
+                  <input id="register-password" name="password" type="password" autocomplete="new-password" required
+                    <% if (form === 'register' && field === 'password') { %>aria-invalid="true" aria-describedby="register-password-error"<% } %>>
+                  <% if (form === 'register' && field === 'password') { %><span class="field-error" id="register-password-error"><%= error %></span><% } %>
+                </div>
+                <button class="button button--secondary" type="submit">登録</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </main>
+  <footer class="site-footer"><div class="shell"><p>ShopLite</p></div></footer>
+</body>
+</html>

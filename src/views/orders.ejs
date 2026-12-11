@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注文履歴 | ShopLite</title>
+  <%- include("partials/styles") %>
+</head>
+<body>
+  <%- include("partials/header", { member, currentPage: "orders" }) %>
+  <main id="main-content" class="shell page-content">
+    <p class="breadcrumb"><a href="/">商品一覧</a> / 注文履歴</p>
+    <h1 class="page-title">注文履歴</h1>
+    <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+    <% if (error) { %><p class="notice notice--error" role="alert"><%= error %></p><% } %>
+    <% if (orders.length === 0) { %><div class="empty-state"><p>注文はありません。</p><a href="/">商品一覧を見る</a></div><% } %>
+    <% for (const order of orders) { %>
+      <article class="conditions">
+        <h2>注文番号 <%= order.id %></h2>
+        <p>注文日時：<%= new Date(order.ordered_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) %> 日本時間</p>
+        <p>状態：<%= ({ pending: "処理中", paid: "支払済", payment_failed: "決済失敗", cancelled: "キャンセル済み", shipped: "発送済み" })[order.status] %></p>
+        <p>配送先：<%= order.recipient_name %>、<%= ({ honshu: "本州", hokkaido: "北海道", okinawa: "沖縄" })[order.region] %> <%= order.address %></p>
+        <div class="sku-list">
+          <% for (const item of order.items) { %>
+            <div class="sku-row"><div>
+              <h3><%= item.product_name %>（<%= item.color %> / <%= item.size %>）</h3>
+              <p><%= item.quantity %>点、通常価格 <%= item.regular_price_yen %>円
+                <% if (item.sale_price_yen !== null) { %>、セール価格 <%= item.sale_price_yen %>円<% } %>
+              </p>
+            </div></div>
+          <% } %>
+        </div>
+        <p>適用価格：<%= order.price_source === "coupon" ? "通常価格からクーポン割引" : "通常・セール価格" %></p>
+        <div class="summary">
+          <dl>
+            <div><dt>通常価格合計</dt><dd><%= order.regular_total_yen %>円</dd></div>
+            <div><dt>商品額</dt><dd><%= order.subtotal_yen %>円</dd></div>
+            <div><dt>適用クーポン</dt><dd><%= [order.discount_coupon_code, order.shipping_coupon_code].filter(Boolean).join("、") || "なし" %></dd></div>
+            <div><dt>送料</dt><dd><%= order.shipping_yen %>円</dd></div>
+            <div><dt>利用ポイント</dt><dd><%= order.points_used %></dd></div>
+            <div><dt>付与ポイント</dt><dd><%= order.points_awarded %></dd></div>
+            <div class="summary__total"><dt>請求額</dt><dd><%= order.total_yen %>円</dd></div>
+          </dl>
+        </div>
+        <% if (order.status === "paid" || order.status === "payment_failed") { %>
+          <form method="post" action="/orders/<%= order.id %>/cancel"><button class="button button--secondary" type="submit">注文をキャンセル</button></form>
+        <% } %>
+      </article>
+    <% } %>
+  </main>
+  <footer class="site-footer"><div class="shell"><p>ShopLite</p></div></footer>
+</body>
+</html>

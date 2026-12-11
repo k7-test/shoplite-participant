@@ -1,0 +1,26 @@
+<a class="skip-link" href="#main-content">本文へ移動</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="/" aria-label="ShopLite 商品一覧">
+      <span class="brand__mark" aria-hidden="true"><span></span></span>
+      <span>ShopLite</span>
+    </a>
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <a href="/" <%- currentPage === 'products' ? 'aria-current="page"' : '' %>>商品一覧</a>
+      <% if (member) { %>
+        <a href="/cart" <%- currentPage === 'cart' ? 'aria-current="page"' : '' %>>カート</a>
+        <a href="/orders">注文履歴</a>
+        <% if (member.role === "admin") { %><a href="/admin/stock">管理画面</a><% } %>
+      <% } else { %>
+        <a href="/#login">ログイン</a>
+        <a href="/#register">会員登録</a>
+      <% } %>
+    </nav>
+    <% if (member) { %>
+      <div class="site-account">
+        <span><%= member.display_name %> さん</span>
+        <form method="post" action="/logout"><button type="submit" class="text-button">ログアウト</button></form>
+      </div>
+    <% } %>
+  </div>
+</header>
